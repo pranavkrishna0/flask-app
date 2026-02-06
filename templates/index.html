@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Home — Art Fest{% endblock %}
+{% block body_class %}home{% endblock %}
+{% block content %}
+<div class="hero">
+    <h1>Art Festival 2025</h1>
+    <p>5 groups • 40 events • 5 days of creativity</p>
+</div>
+
+<section class="section">
+    <h2><a href="{{ url_for('scoreboard') }}">Group Standings</a></h2>
+    <div class="standings-grid">
+        {% for entry in scoreboard %}
+        <article class="standing-card">
+            <div class="rank-badge rank-{{ entry.rank }}">#{{ entry.rank }}</div>
+            <div class="group-info">
+                <h3 class="group-name">{{ entry.group }}</h3>
+                <div class="group-stats">
+                    <span class="stat">
+                        <strong>{{ entry.points }}</strong> points
+                    </span>
+                    <span class="stat">
+                        {{ entry.events_completed }} events
+                    </span>
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    <a href="{{ url_for('scoreboard') }}" class="btn">View full standings</a>
+</section>
+{% endblock %}

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Art Fest — Scoreboard & Schedule{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <nav class="nav">
+        <a href="{{ url_for('index') }}" class="nav-brand">
+           <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Art Fest Logo" class="logo-svg">
+                <defs>
+                    <linearGradient id="g" x1="0" x2="1">
+                        <stop offset="0" stop-color="#8b5cf6"/>
+                        <stop offset="1" stop-color="#ec4899"/>
+                    </linearGradient>
+                </defs>
+                <rect width="64" height="64" rx="10" fill="url(#g)" />
+                <path d="M16 44c6-12 26-12 32 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="24" cy="28" r="6" fill="#fff" opacity="0.9"/>
+            </svg>
+        </a>
+        <div class="nav-links">
+            <a href="{{ url_for('index') }}">Home</a> 
+            <a href="{{ url_for('scoreboard') }}">Standings</a>
+            <div class="nav-dropdown">
+                <a href="{{ url_for('schedule') }}" class="nav-dropdown-toggle">Schedule ▼</a>
+                <div class="nav-dropdown-menu">
+                    <a href="{{ url_for('schedule') }}">All Events</a>
+                    <a href="{{ url_for('schedule', category='on_stage') }}">🎭 On Stage</a>
+                    <a href="{{ url_for('schedule', category='off_stage') }}">🎨 Off Stage</a>
+                </div>
+            </div>
+            {% if session.get('is_admin') %}
+            <a href="{{ url_for('logout') }}">Logout</a>
+            <span class="nav-admin-badge">Admin</span>
+            {% else %}
+            <a href="{{ url_for('login') }}">Staff Login</a>
+            {% endif %}
+        </div>
+    </nav>
+    <main class="main">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-messages">
+            {% for category, msg in messages %}
+            <div class="flash flash-{{ category }}">{{ msg }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="footer">
+        <div class="footer-brand">
+             <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Art Fest Logo" class="footer-svg">
+            <div>
+                <div class="brand-text">COMMUNE ARC</div>
+                <div class="footer-note">Art Festival 2025 &copy; All Rights Reserved</div>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

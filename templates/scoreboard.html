@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Group Standings — Art Fest{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Group Standings</h1>
+    <p>Current rankings based on points from completed events.</p>
+</div>
+
+<div class="standings-full">
+    {% for entry in scoreboard %}
+    <article class="standing-row">
+        <div class="rank-section">
+            <span class="rank-number rank-{{ entry.rank }}">#{{ entry.rank }}</span>
+        </div>
+        <div class="group-section">
+            <h3 class="group-name-large">{{ entry.group }}</h3>
+            <div class="group-details">
+                <span class="detail-item">
+                    <span class="label">Points:</span>
+                    <span class="value highlight">{{ entry.points }}</span>
+                </span>
+                <span class="detail-item">
+                    <span class="label">Events:</span>
+                    <span class="value">{{ entry.events_completed }}/40</span>
+                </span>
+            </div>
+        </div>
+        <div class="points-bar">
+            <div class="points-fill" style="width: {{ (entry.points / 285 * 100) }}%"></div>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% endblock %}

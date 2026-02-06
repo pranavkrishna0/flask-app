@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Staff Login — Art Fest{% endblock %}
+{% block content %}
+<section class="section">
+    <h2>Staff / Admin Login</h2>
+    <form method="post" class="login-form">
+        <label>Username
+            <input type="text" name="username" required>
+        </label>
+        <label>Password
+            <input type="password" name="password" required>
+        </label>
+        <button type="submit" class="btn btn-primary">Log In</button>
+    </form>
+    <p>Only pre-configured staff may log in; no registration is available.</p>
+</section>
+{% endblock %}

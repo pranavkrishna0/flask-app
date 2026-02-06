@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Schedule — Art Fest{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1>Event Schedule</h1>
+    {% if current_category == "on_stage" %}
+    <p>On Stage events — {{ on_stage_events|length }} events</p>
+    {% elif current_category == "off_stage" %}
+    <p>Off Stage events — {{ off_stage_events|length }} events</p>
+    {% else %}
+    <p>All 40 events across 5 days of the festival.</p>
+    {% endif %}
+</div>
+
+<!-- On Stage Section -->
+{% if on_stage_events %}
+<section class="schedule-section">
+    <h2 class="section-title">🎭 On Stage</h2>
+    <div class="schedule-full">
+        <div class="schedule-header">
+            <span>Date & Time</span>
+            <span>Event</span>
+            <span>Venue</span>
+            <span>Status</span>
+            <span class="col-position-points">Position in event</span>
+        </div>
+        {% for event in on_stage_events %}
+        <article class="schedule-row">
+            <div class="schedule-datetime">
+                <span class="date">{{ event.date }}</span>
+                <span class="time">{{ event.time }}</span>
+            </div>
+            <div class="schedule-event">
+                <span class="event-type">{{ event.event_type }}</span>
+            </div>
+            <span class="schedule-venue">{{ event.venue }}</span>
+            <span class="event-status-badge status-{{ event.status.lower() }}">{{ event.status }}</span>
+            <div class="schedule-position-points">
+                {% if event.status == "Completed" and event.results %}
+                <div class="podium">
+                    {% for r in event.results %}
+                    <div class="podium-row podium-{{ r.position }}">
+                        <strong>
+                            {% if r.position == 1 %}1st{% elif r.position == 2 %}2nd{% elif r.position == 3 %}3rd{% else %}{{ r.position }}th{% endif %}
+                        </strong>
+                        : {{ r.group }} — {{ r.points }} pts
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <span class="position-points-empty">—</span>
+                {% endif %}
+            </div>
+            {% if is_admin %}
+            <div class="admin-controls">
+                <form method="post" action="{{ url_for('toggle_event', event_id=event.id) }}">
+                    <input type="hidden" name="admin" value="1">
+                    {% if event.status == 'Completed' %}
+                    <button type="submit" class="btn btn-warning">Mark Upcoming</button>
+                    {% else %}
+                    <button type="submit" class="btn btn-success">Mark Completed</button>
+                    {% endif %}
+                </form>
+                <details class="admin-edit-results">
+                    <summary>Edit Rankings</summary>
+                    <form method="post" action="{{ url_for('set_results', event_id=event.id) }}">
+                        <div class="rank-inputs">
+                            {% set points_list = [10, 8, 6, 4, 2] %}
+                            {% for i in range(1,6) %}
+                            {% set selected_teams = [] %}
+                            {% if event.results %}
+                                {% for r in event.results %}
+                                    {% if r.position == i %}
+                                        {% set _ = selected_teams.append(r.group) %}
+                                    {% endif %}
+                                {% endfor %}
+                            {% endif %}
+                            <fieldset class="rank-position">
+                                <legend>{{ i }}. Place ({{ points_list[i-1] }} pts):</legend>
+                                {% for g in groups %}
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="pos{{ i }}" value="{{ g.name }}" {% if g.name in selected_teams %}checked{% endif %}>
+                                    {{ g.name }}
+                                </label>
+                                {% endfor %}
+                            </fieldset>
+                            {% endfor %}
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save Rankings</button>
+                    </form>
+                </details>
+            </div>
+            {% endif %}
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- Off Stage Section -->
+{% if off_stage_events %}
+<section class="schedule-section">
+    <h2 class="section-title">🎨 Off Stage</h2>
+    <div class="schedule-full">
+        <div class="schedule-header">
+            <span>Date & Time</span>
+            <span>Event</span>
+            <span>Venue</span>
+            <span>Status</span>
+            <span class="col-position-points">Position in event</span>
+        </div>
+        {% for event in off_stage_events %}
+        <article class="schedule-row">
+            <div class="schedule-datetime">
+                <span class="date">{{ event.date }}</span>
+                <span class="time">{{ event.time }}</span>
+            </div>
+            <div class="schedule-event">
+                <span class="event-type">{{ event.event_type }}</span>
+            </div>
+            <span class="schedule-venue">{{ event.venue }}</span>
+            <span class="event-status-badge status-{{ event.status.lower() }}">{{ event.status }}</span>
+            <div class="schedule-position-points">
+                {% if event.status == "Completed" and event.results %}
+                <div class="podium">
+                    {% for r in event.results %}
+                    <div class="podium-row podium-{{ r.position }}">
+                        <strong>
+                            {% if r.position == 1 %}1st{% elif r.position == 2 %}2nd{% elif r.position == 3 %}3rd{% else %}{{ r.position }}th{% endif %}
+                        </strong>
+                        : {{ r.group }} — {{ r.points }} pts
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <span class="position-points-empty">—</span>
+                {% endif %}
+            </div>
+            {% if is_admin %}
+            <div class="admin-controls">
+                <form method="post" action="{{ url_for('toggle_event', event_id=event.id) }}">
+                    <input type="hidden" name="admin" value="1">
+                    {% if event.status == 'Completed' %}
+                    <button type="submit" class="btn btn-warning">Mark Upcoming</button>
+                    {% else %}
+                    <button type="submit" class="btn btn-success">Mark Completed</button>
+                    {% endif %}
+                </form>
+            </div>
+            {% endif %}
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}
